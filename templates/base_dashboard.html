@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-server-theme="{{ current_user['theme_preference'] if current_user else 'light' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard — CareConnect AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="dash-shell">
+    <aside id="dash-sidebar" class="sidebar" aria-label="Patient Portal Sidebar">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <a class="brand-logo" href="{{ url_for('index') }}">
+            <span class="brand-icon" aria-hidden="true">✚</span>
+            <span>CareConnect <span style="color:var(--primary);">AI</span></span>
+          </a>
+          <button type="button" class="mobile-toggle" onclick="toggleSidebar()" aria-label="Close sidebar">✕</button>
+        </div>
+
+        <nav class="side-nav">
+          <a href="{{ url_for('dashboard') }}" class="side-link {{ 'active' if request.endpoint == 'dashboard' else '' }}">
+            <span>🏠</span> Dashboard
+          </a>
+          <a href="{{ url_for('symptom_checker') }}" class="side-link {{ 'active' if request.endpoint == 'symptom_checker' else '' }}">
+            <span>🩺</span> Symptom Checker
+          </a>
+          <a href="{{ url_for('assistant') }}" class="side-link {{ 'active' if request.endpoint == 'assistant' else '' }}">
+            <span>💬</span> AI Health Assistant
+          </a>
+          <a href="{{ url_for('history') }}" class="side-link {{ 'active' if request.endpoint in ['history', 'history_detail'] else '' }}">
+            <span>📋</span> Medical History
+          </a>
+          <a href="{{ url_for('emergency') }}" class="side-link emergency-link {{ 'active' if request.endpoint == 'emergency' else '' }}">
+            <span>🚨</span> Emergency Support
+          </a>
+          <a href="{{ url_for('profile') }}" class="side-link {{ 'active' if request.endpoint == 'profile' else '' }}">
+            <span>👤</span> My Profile
+          </a>
+          <a href="{{ url_for('settings') }}" class="side-link {{ 'active' if request.endpoint == 'settings' else '' }}">
+            <span>⚙️</span> Settings
+          </a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="neu-card" style="padding:12px 14px; margin-bottom:12px; font-size:0.8rem;">
+          <div style="font-weight:700; margin-bottom:2px;">AI Engine Mode</div>
+          <div style="color:var(--muted);">{{ ai_provider_label }}</div>
+        </div>
+
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="side-link" style="color:var(--emergency);">
+            <span>🚪</span> Logout
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="mobile-toggle" onclick="toggleSidebar()" aria-label="Open sidebar">☰ Menu</button>
+          <div>
+            <div style="font-size:0.82rem; color:var(--muted);">CareConnect AI Patient Portal</div>
+            <div style="font-weight:800; font-size:1.05rem;">{% block page_heading %}Overview{% endblock %}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <a href="{{ url_for('emergency') }}" class="btn btn-emergency btn-sm">🚨 Emergency Help</a>
+          <button type="button" class="theme-btn" onclick="toggleCareConnectTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
+            <span data-theme-icon>🌙</span>
+          </button>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}" role="alert">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

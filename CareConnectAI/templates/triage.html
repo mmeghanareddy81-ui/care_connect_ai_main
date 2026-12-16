@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}Symptom Triage Chat — CareConnect AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  .chat-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .chat-box {
+    background: #f8fafd;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    height: 430px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 0.95rem;
+  }
+  .msg-user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom-right-radius: 3px;
+  }
+  .msg-assistant {
+    align-self: flex-start;
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 3px;
+  }
+  .msg-meta {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #d5dfec;
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sample-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .chip-btn {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip-btn:hover { background: #dce6f4; }
+  .emergency-box {
+    background: var(--critical-bg);
+    border: 2px solid var(--critical);
+    color: #7f1d1d;
+    padding: 14px 16px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if not triage_session %}
+  <div class="card">
+    <h1>Triage Unavailable</h1>
+    <p class="muted">Unable to load or initialize a DynamoDB triage session. Check the alert above and AWS configuration.</p>
+  </div>
+{% else %}
+<div class="card">
+  <div class="chat-header">
+    <div>
+      <h1 style="margin:0 0 4px;">Conversational Symptom Triage</h1>
+      <div class="muted">
+        Session ID: <code>{{ triage_session.session_id }}</code> &bull;
+        Status: <strong id="session-status-label">{{ triage_session.status }}</strong> &bull;
+        Severity: <span id="session-severity-badge" class="badge sev-{{ triage_session.highest_severity }}">{{ triage_session.highest_severity }}</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <form method="post" action="{{ url_for('new_triage_session') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary btn-sm">New Triage Session</button>
+      </form>
+      {% if triage_session.status == 'active' %}
+      <form method="post" action="{{ url_for('complete_triage_session', session_id=triage_session.session_id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary btn-sm">Complete Session</button>
+      </form>
+      {% endif %}
+      <a href="{{ url_for('session_detail', session_id=triage_session.session_id) }}" class="btn btn-secondary btn-sm">Audit View</a>
+    </div>
+  </div>
+
+  <div id="emergency-banner" class="emergency-box" style="display: {{ 'block' if triage_session.highest_severity == 'CRITICAL' else 'none' }};" role="alert">
+    <strong>CRITICAL EMERGENCY DETECTED:</strong> Please call <strong>911</strong> (or your local emergency services) or go to the nearest Emergency Room immediately. Do not drive yourself.
+    <div id="alert-delivery-note" style="margin-top:6px; font-size:0.88rem;">
+      {% if triage_session.alert_sent %}
+        Medical staff alert email was dispatched via SMTP for this session.
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="chat-error" class="alert-banner alert-danger" style="display:none;" role="alert"></div>
+
+  <div id="chat-box" class="chat-box" aria-live="polite">
+    {% if not messages %}
+      <div class="msg msg-assistant">
+        Hello {{ current_user.full_name }}. I am CareConnect AI. Please describe your symptoms, when they started, and how severe they feel.
+        <div class="msg-meta">
+          <span>Ready &bull; NLP + Lex v2 + Bedrock ({{ bedrock_model_id }})</span>
+        </div>
+      </div>
+    {% endif %}
+
+    {% for m in messages %}
+      <div class="msg {{ 'msg-user' if m.role == 'user' else 'msg-assistant' }}">
+        <div>{{ m.content }}</div>
+        {% if m.role == 'assistant' and m.metadata %}
+          <div class="msg-meta">
+            <span>Severity: <strong>{{ m.metadata.get('severity', 'LOW') }}</strong></span>
+            <span>AI: <strong>{{ m.metadata.get('ai_source', 'bedrock') }}</strong></span>
+            <span>Lex: <strong>{{ m.metadata.get('lex_intent', 'N/A') }}</strong></span>
+            {% if m.metadata.get('bedrock_latency_ms') %}
+              <span>Latency: {{ m.metadata.get('bedrock_latency_ms') }} ms</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="sample-chips" aria-label="Synthetic sample symptom prompts">
+    <span class="muted" style="align-self:center; font-size:0.82rem;">Quick synthetic test inputs:</span>
+    <button type="button" class="chip-btn" onclick="fillSample('I have a mild sore throat and runny nose for 2 days, no fever and no chest pain.')">Mild Cold (Low)</button>
+    <button type="button" class="chip-btn" onclick="fillSample('I have had a high fever of 103 and persistent vomiting since last night.')">High Fever (High)</button>
+    <button type="button" class="chip-btn" onclick="fillSample('I have crushing chest pain radiating to my left arm and shortness of breath.')">Chest Pain (Critical)</button>
+    <button type="button" class="chip-btn" onclick="fillSample('My father suddenly has face drooping and slurred speech.')">Stroke Signs (Critical)</button>
+  </div>
+
+  <form id="triage-form">
+    <div class="form-group" style="margin-bottom:10px;">
+      <label for="symptom-input">Describe Your Symptoms</label>
+      <textarea id="symptom-input" rows="3" maxlength="2000" required placeholder="Example: I have had a cough and mild headache since yesterday, no difficulty breathing..."></textarea>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span class="muted" id="triage-status-text">Multi-turn history is automatically saved to Amazon DynamoDB.</span>
+      <button type="submit" id="send-btn" class="btn btn-primary">Analyze Symptoms</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const SESSION_ID = {{ triage_session.session_id | tojson }};
+  const CSRF_TOKEN = {{ csrf_token() | tojson }};
+  const chatBox = document.getElementById("chat-box");
+  const form = document.getElementById("triage-form");
+  const inputEl = document.getElementById("symptom-input");
+  const sendBtn = document.getElementById("send-btn");
+  const errorBox = document.getElementById("chat-error");
+  const statusText = document.getElementById("triage-status-text");
+  const sevBadge = document.getElementById("session-severity-badge");
+  const sessStatusEl = document.getElementById("session-status-label");
+  const emergencyBanner = document.getElementById("emergency-banner");
+  const alertNote = document.getElementById("alert-delivery-note");
+
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  function fillSample(text) {
+    inputEl.value = text;
+    inputEl.focus();
+  }
+
+  function appendMessage(role, text, metaItems) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg " + (role === "user" ? "msg-user" : "msg-assistant");
+
+    const body = document.createElement("div");
+    body.textContent = text;
+    wrapper.appendChild(body);
+
+    if (metaItems && metaItems.length > 0) {
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      metaItems.forEach((item) => {
+        const span = document.createElement("span");
+        span.textContent = item;
+        meta.appendChild(span);
+      });
+      wrapper.appendChild(meta);
+    }
+
+    chatBox.appendChild(wrapper);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = inputEl.value.trim();
+    if (!message) return;
+
+    errorBox.style.display = "none";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Analyzing...";
+    statusText.textContent = "Running NLP -> Amazon Lex v2 -> Amazon Bedrock...";
+
+    appendMessage("user", message, []);
+    inputEl.value = "";
+
+    try {
+      const resp = await fetch("{{ url_for('api_triage_message') }}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": CSRF_TOKEN
+        },
+        body: JSON.stringify({ session_id: SESSION_ID, message: message })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || "Request failed with status " + resp.status);
+      }
+
+      const metaItems = [
+        "Turn Severity: " + data.turn_severity,
+        "AI Source: " + data.ai.source,
+        "Lex: " + data.lex.intent + " (" + data.lex.status + ")",
+        "Latency: " + data.ai.latency_ms + " ms"
+      ];
+      if (data.matched_symptoms && data.matched_symptoms.length > 0) {
+        metaItems.push("Matched: " + data.matched_symptoms.join(", "));
+      }
+      if (data.negated_symptoms && data.negated_symptoms.length > 0) {
+        metaItems.push("Negated: " + data.negated_symptoms.join(", "));
+      }
+
+      appendMessage("assistant", data.ai.reply, metaItems);
+
+      sevBadge.textContent = data.highest_severity;
+      sevBadge.className = "badge sev-" + data.highest_severity;
+      sessStatusEl.textContent = data.session_status;
+
+      if (data.requires_emergency_alert || data.highest_severity === "CRITICAL") {
+        emergencyBanner.style.display = "block";
+        if (data.alert) {
+          alertNote.textContent =
+            "Alert ID: " + data.alert.alert_id +
+            " | SMTP Status: " + data.alert.smtp_status +
+            " (" + data.alert.smtp_detail + ")";
+        }
+      }
+      statusText.textContent = "Triage turn saved to DynamoDB (" + data.triage_level + ").";
+    } catch (err) {
+      errorBox.textContent = err.message || "Unexpected error analyzing symptoms.";
+      errorBox.style.display = "block";
+      statusText.textContent = "Triage request failed; see error banner.";
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Analyze Symptoms";
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base_dashboard.html" %}
+{% block title %}AI Symptom Checker — CareConnect AI{% endblock %}
+{% block page_heading %}AI Symptom Checker{% endblock %}
+
+{% block content %}
+<div class="neu-card" style="margin-bottom:22px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <div>
+      <h1 style="margin:0 0 4px; font-size:1.5rem;">Interactive Symptom Assessment</h1>
+      <p style="color:var(--muted); margin:0;">Select one or more symptoms and provide context for a structured preliminary review.</p>
+    </div>
+    <span class="badge {{ 'badge-teal' if not is_demo_ai else 'badge-blue' }}">{{ ai_provider_label }}</span>
+  </div>
+
+  <form method="post" action="{{ url_for('symptom_checker') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="grid-3" style="gap:14px;">
+      <div class="form-group">
+        <label for="patient_name">Patient Name</label>
+        <input type="text" id="patient_name" name="patient_name" required value="{{ current_user['full_name'] }}">
+      </div>
+      <div class="form-group">
+        <label for="age">Age</label>
+        <input type="number" id="age" name="age" min="0" max="120" required value="{{ default_age }}">
+      </div>
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" required>
+          {% for g_opt in ['Female', 'Male', 'Non-Binary', 'Prefer not to say'] %}
+            <option value="{{ g_opt }}" {{ 'selected' if current_user['gender'] == g_opt else '' }}>{{ g_opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Select Symptoms (multiple allowed)</label>
+      <div class="chip-grid">
+        {% for sym in common_symptoms %}
+        <label class="symptom-chip">
+          <input type="checkbox" name="symptoms" value="{{ sym }}">
+          <span>{{ sym }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="custom_symptoms">Other Symptoms (comma-separated, optional)</label>
+      <input type="text" id="custom_symptoms" name="custom_symptoms" placeholder="e.g., mild earache, loss of appetite">
+    </div>
+
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label for="duration">Duration of Symptoms</label>
+        <select id="duration" name="duration" required>
+          <option value="Less than 24 hours">Less than 24 hours</option>
+          <option value="1-3 days" selected>1-3 days</option>
+          <option value="4-7 days">4-7 days</option>
+          <option value="More than 1 week">More than 1 week</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="severity">Severity</label>
+        <select id="severity" name="severity" required>
+          <option value="Mild">Mild (manageable discomfort)</option>
+          <option value="Moderate" selected>Moderate (affects daily tasks)</option>
+          <option value="Severe">Severe (intense or worsening)</option>
+          <option value="Critical">Critical (emergency concern)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="additional_info">Additional Information (temperature, onset, triggers, existing conditions)</label>
+      <textarea id="additional_info" name="additional_info" rows="3" placeholder="Example: Started yesterday evening after feeling chilled, no chest pain..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Analyze Symptoms</button>
+  </form>
+</div>
+
+{% if result %}
+<section class="neu-card" style="border-left: 5px solid {{ 'var(--emergency)' if result.urgency_level == 'Emergency' else ('var(--warning)' if result.urgency_level == 'Urgent' else 'var(--secondary)') }};">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+    <h2 style="margin:0;">Preliminary Assessment Result</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge {{ 'badge-emergency' if result.urgency_level == 'Emergency' else ('badge-urgent' if result.urgency_level == 'Urgent' else 'badge-routine') }}">
+        {{ result.urgency_level }}
+      </span>
+      <span class="badge badge-blue">{{ result.ai_mode }}</span>
+    </div>
+  </div>
+
+  {% if result.urgency_level == 'Emergency' %}
+    <div class="flash flash-danger" role="alert">
+      <strong>URGENT WARNING:</strong> Potential emergency symptoms detected. Please seek immediate emergency medical attention (call 911) or visit <a href="{{ url_for('emergency') }}"><strong>Emergency Support</strong></a>.
+    </div>
+  {% endif %}
+
+  <p><strong>Summary:</strong> {{ result.summary }}</p>
+
+  <h3 style="margin:14px 0 6px; font-size:1rem;">Possible Explanations (Simple Language)</h3>
+  <ul>
+    {% for exp in result.possible_explanations %}
+      <li>{{ exp }}</li>
+    {% endfor %}
+  </ul>
+
+  <h3 style="margin:14px 0 6px; font-size:1rem; color:var(--emergency);">Warning Signs Requiring Urgent Attention</h3>
+  <ul>
+    {% for warn in result.warning_signs %}
+      <li>{{ warn }}</li>
+    {% endfor %}
+  </ul>
+
+  <h3 style="margin:14px 0 6px; font-size:1rem;">Suggested Next Step</h3>
+  <p>{{ result.next_steps }}</p>
+
+  <div class="flash flash-info" style="margin-bottom:0;">
+    {{ result.disclaimer }}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

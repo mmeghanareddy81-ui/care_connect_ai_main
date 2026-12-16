@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Medical Staff Dashboard — CareConnect AI{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+  <div>
+    <h1 style="margin:0;">Medical Staff Emergency &amp; Triage Dashboard</h1>
+    <p class="muted" style="margin:4px 0 0;">Monitor critical patient escalations, SMTP alert delivery, and clinical NLP safety metrics.</p>
+  </div>
+  <form method="post" action="{{ url_for('staff_run_evaluation') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary">Run Clinical NLP Safety Self-Test</button>
+  </form>
+</div>
+
+<section class="grid-4" style="margin-bottom:20px;">
+  <div class="card" style="margin-bottom:0; border-left:4px solid var(--critical);">
+    <div class="muted">Open Emergency Alerts</div>
+    <div style="font-size:1.8rem; font-weight:700; color:var(--critical);">{{ metrics.open_alerts }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0; border-left:4px solid var(--high);">
+    <div class="muted">Acknowledged Alerts</div>
+    <div style="font-size:1.8rem; font-weight:700; color:var(--high);">{{ metrics.acknowledged_alerts }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0; border-left:4px solid var(--primary);">
+    <div class="muted">Critical Triage Sessions</div>
+    <div style="font-size:1.8rem; font-weight:700; color:var(--primary);">{{ metrics.critical_sessions }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0; border-left:4px solid var(--teal);">
+    <div class="muted">Recent Sessions Loaded</div>
+    <div style="font-size:1.8rem; font-weight:700; color:var(--teal);">{{ metrics.total_recent_sessions }}</div>
+  </div>
+</section>
+
+{% if evaluation %}
+<section class="card" style="border: 2px solid var(--teal);">
+  <h2 style="margin-top:0;">Clinical NLP Safety Evaluation Results: {{ evaluation.passed }}/{{ evaluation.total }} Passed ({{ evaluation.accuracy_pct }}%)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Case</th>
+          <th>Synthetic Patient Input</th>
+          <th>Expected</th>
+          <th>Actual</th>
+          <th>Matched / Negated</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in evaluation.cases %}
+        <tr>
+          <td><strong>{{ c.case_id }}</strong></td>
+          <td>{{ c.input }}</td>
+          <td><span class="badge sev-{{ c.expected }}">{{ c.expected }}</span></td>
+          <td><span class="badge sev-{{ c.actual }}">{{ c.actual }}</span></td>
+          <td class="muted" style="font-size:0.82rem;">
+            + {{ c.matched_symptoms | join(', ') or 'none' }}<br>
+            - {{ c.negated_symptoms | join(', ') or 'none' }}
+          </td>
+          <td>
+            <span class="badge {{ 'sev-LOW' if c.passed else 'sev-CRITICAL' }}">
+              {{ 'PASS' if c.passed else 'FAIL' }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <h2 style="margin:0;">Emergency Alert Queue</h2>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      {% for st in ['ALL', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'] %}
+        <a href="{{ url_for('staff_dashboard', status=st) }}"
+           class="btn btn-sm {{ 'btn-primary' if status_filter == st else 'btn-secondary' }}">{{ st }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if not alerts %}
+    <p class="muted">No emergency alerts found for filter <strong>{{ status_filter }}</strong>.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Alert ID &amp; Time</th>
+            <th>Patient</th>
+            <th>Categories &amp; Symptoms</th>
+            <th>SMTP Email Status</th>
+            <th>Status</th>
+            <th>Clinician Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+          <tr>
+            <td>
+              <strong><code>{{ a.alert_id }}</code></strong><br>
+              <span class="muted" style="font-size:0.8rem;">{{ a.created_at[:19].replace('T', ' ') }} UTC</span><br>
+              <a href="{{ url_for('session_detail', session_id=a.session_id) }}" style="font-size:0.82rem;">Inspect Session</a>
+            </td>
+            <td>
+              <strong>{{ a.patient_name }}</strong><br>
+              <span class="muted" style="font-size:0.82rem;">{{ a.patient_email }}</span>
+            </td>
+            <td>
+              <span class="badge sev-{{ a.severity }}">{{ a.severity }}</span>
+              <div style="margin-top:4px; font-size:0.86rem;">
+                <strong>Categories:</strong> {{ (a.detected_categories or []) | join(', ') }}<br>
+                <strong>Symptoms:</strong> {{ (a.matched_symptoms or []) | join(', ') }}
+              </div>
+              <div class="muted" style="font-size:0.8rem; margin-top:4px;">"{{ a.patient_excerpt }}"</div>
+            </td>
+            <td style="font-size:0.84rem;">
+              <strong>{{ a.smtp_status }}</strong><br>
+              <span class="muted">{{ a.smtp_detail }}</span>
+            </td>
+            <td>
+              <span class="badge {{ 'sev-CRITICAL' if a.status == 'OPEN' else ('sev-MODERATE' if a.status == 'ACKNOWLEDGED' else 'sev-LOW') }}">
+                {{ a.status }}
+              </span>
+              {% if a.handled_by_name %}
+                <div class="muted" style="font-size:0.8rem; margin-top:4px;">By {{ a.handled_by_name }}</div>
+              {% endif %}
+              {% if a.staff_notes %}
+                <div class="muted" style="font-size:0.8rem;">Note: {{ a.staff_notes }}</div>
+              {% endif %}
+            </td>
+            <td style="min-width:210px;">
+              {% if a.status != 'RESOLVED' %}
+                <form method="post" action="{{ url_for('staff_update_alert', alert_id=a.alert_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="expected_status" value="{{ a.status }}">
+                  <input type="hidden" name="expected_version" value="{{ a.version or 1 }}">
+                  <input type="text" name="staff_notes" placeholder="Clinician triage note..." style="padding:6px 8px; font-size:0.82rem; margin-bottom:6px;">
+                  <div style="display:flex; gap:6px;">
+                    {% if a.status == 'OPEN' %}
+                      <button type="submit" name="new_status" value="ACKNOWLEDGED" class="btn btn-secondary btn-sm">Acknowledge</button>
+                    {% endif %}
+                    <button type="submit" name="new_status" value="RESOLVED" class="btn btn-primary btn-sm">Resolve</button>
+                  </div>
+                </form>
+              {% else %}
+                <span class="muted">Closed</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if next_alert_token %}
+      <div style="margin-top:12px;">
+        <a href="{{ url_for('staff_dashboard', status=status_filter, alert_token=next_alert_token) }}" class="btn btn-secondary btn-sm">Next Page</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0;">Recent Triage Sessions</h2>
+  {% if not recent_sessions %}
+    <p class="muted">No triage sessions recorded yet.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Updated (UTC)</th>
+            <th>Patient</th>
+            <th>Highest Severity</th>
+            <th>Status</th>
+            <th>Turns</th>
+            <th>Transcript</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in recent_sessions %}
+          <tr>
+            <td>{{ s.updated_at[:19].replace('T', ' ') }}</td>
+            <td>{{ s.patient_name }} <span class="muted">({{ s.patient_email }})</span></td>
+            <td><span class="badge sev-{{ s.highest_severity }}">{{ s.highest_severity }}</span></td>
+            <td>{{ s.status }}</td>
+            <td>{{ s.turn_count or 0 }}</td>
+            <td><a href="{{ url_for('session_detail', session_id=s.session_id) }}" class="btn btn-secondary btn-sm">View Transcript</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

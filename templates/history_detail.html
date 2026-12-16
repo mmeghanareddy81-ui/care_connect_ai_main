@@ -1,0 +1,54 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Assessment #{{ assessment['id'] }} — CareConnect AI{% endblock %}
+{% block page_heading %}Assessment Details{% endblock %}
+
+{% block content %}
+<div class="neu-card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <div>
+      <h1 style="margin:0 0 4px; font-size:1.45rem;">Symptom Assessment #{{ assessment['id'] }}</h1>
+      <div style="color:var(--muted); font-size:0.9rem;">Recorded on {{ assessment['created_at'] }} &bull; {{ assessment['ai_mode'] }}</div>
+    </div>
+    <span class="badge {{ 'badge-emergency' if assessment['urgency_level'] == 'Emergency' else ('badge-urgent' if assessment['urgency_level'] == 'Urgent' else 'badge-routine') }}">
+      {{ assessment['urgency_level'] }} ({{ assessment['status'] }})
+    </span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
+      <strong>Patient:</strong> {{ assessment['patient_name'] }} ({{ assessment['age'] }} yrs, {{ assessment['gender'] }})
+    </div>
+    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
+      <strong>Duration:</strong> {{ assessment['duration'] }}
+    </div>
+    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
+      <strong>Self-Reported Severity:</strong> {{ assessment['severity'] }}
+    </div>
+  </div>
+
+  <p><strong>Reported Symptoms:</strong> {{ assessment['symptoms_list'] | join(', ') }}</p>
+  {% if assessment['additional_info'] %}
+    <p><strong>Additional Notes:</strong> {{ assessment['additional_info'] }}</p>
+  {% endif %}
+  <p><strong>AI Preliminary Summary:</strong> {{ assessment['summary'] }}</p>
+
+  <h3 style="margin:14px 0 6px;">Possible Explanations</h3>
+  <ul>
+    {% for exp in assessment['explanations_list'] %}<li>{{ exp }}</li>{% endfor %}
+  </ul>
+
+  <h3 style="margin:14px 0 6px; color:var(--emergency);">Warning Signs to Watch For</h3>
+  <ul>
+    {% for w in assessment['warnings_list'] %}<li>{{ w }}</li>{% endfor %}
+  </ul>
+
+  <h3 style="margin:14px 0 6px;">Recommended Next Steps</h3>
+  <p>{{ assessment['next_steps'] }}</p>
+
+  <div class="flash flash-info">
+    Disclaimer: Preliminary educational triage guidance only — not a medical diagnosis.
+  </div>
+
+  <a href="{{ url_for('history') }}" class="btn btn-neu">← Back to Medical History</a>
+</div>
+{% endblock %}

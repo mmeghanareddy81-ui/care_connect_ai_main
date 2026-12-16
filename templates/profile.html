@@ -1,0 +1,62 @@
+{% extends "base_dashboard.html" %}
+{% block title %}My Profile — CareConnect AI{% endblock %}
+{% block page_heading %}Patient Profile{% endblock %}
+
+{% block content %}
+<div class="neu-card" style="max-width:760px;">
+  <h1 style="margin:0 0 6px; font-size:1.5rem;">My Profile &amp; Emergency Contact</h1>
+  <p style="color:var(--muted); margin-bottom:20px;">Keep your personal information and emergency contact details up to date.</p>
+
+  <form method="post" action="{{ url_for('profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label for="prof-name">Full Name</label>
+        <input type="text" id="prof-name" name="full_name" required value="{{ current_user['full_name'] }}">
+      </div>
+      <div class="form-group">
+        <label for="prof-email">Email</label>
+        <input type="email" id="prof-email" name="email" required value="{{ current_user['email'] }}">
+      </div>
+    </div>
+
+    <div class="grid-3" style="gap:14px;">
+      <div class="form-group">
+        <label for="prof-phone">Phone Number</label>
+        <input type="tel" id="prof-phone" name="mobile_number" required value="{{ current_user['mobile_number'] }}">
+      </div>
+      <div class="form-group">
+        <label for="prof-dob">Date of Birth</label>
+        <input type="date" id="prof-dob" name="date_of_birth" required value="{{ current_user['date_of_birth'] }}">
+      </div>
+      <div class="form-group">
+        <label for="prof-gender">Gender</label>
+        <select id="prof-gender" name="gender" required>
+          {% for g_opt in ['Female', 'Male', 'Non-Binary', 'Prefer not to say'] %}
+            <option value="{{ g_opt }}" {{ 'selected' if current_user['gender'] == g_opt else '' }}>{{ g_opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <h3 style="margin:18px 0 10px; color:var(--emergency);">Emergency Contact</h3>
+    <div class="grid-3" style="gap:14px;">
+      <div class="form-group">
+        <label for="ec-name">Emergency Contact Name</label>
+        <input type="text" id="ec-name" name="emergency_contact_name" value="{{ current_user['emergency_contact_name'] }}" placeholder="e.g., Morgan Taylor">
+      </div>
+      <div class="form-group">
+        <label for="ec-phone">Emergency Contact Phone</label>
+        <input type="tel" id="ec-phone" name="emergency_contact_phone" value="{{ current_user['emergency_contact_phone'] }}" placeholder="+1 555 987 6543">
+      </div>
+      <div class="form-group">
+        <label for="ec-rel">Relationship</label>
+        <input type="text" id="ec-rel" name="emergency_contact_relation" value="{{ current_user['emergency_contact_relation'] }}" placeholder="Spouse / Parent / Friend">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CareConnect AI{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px; margin: 10px auto;">
+  <h1 style="margin-top:0;">Create CareConnect AI Account</h1>
+  <p class="muted">Use synthetic lab test details (do not use real patient PII or PHI).</p>
+
+  <form method="post" action="{{ url_for('register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="full_name">Full Name</label>
+      <input type="text" id="full_name" name="full_name" required minlength="2" maxlength="80" placeholder="e.g., Jordan Taylor">
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" required placeholder="e.g., jordan.test@example.org">
+    </div>
+
+    <div class="form-group">
+      <label for="role">Account Role</label>
+      <select id="role" name="role" onchange="toggleStaffCode()">
+        <option value="patient" selected>Patient (Symptom Triage &amp; History)</option>
+        <option value="staff">Medical Staff (Emergency Dashboard &amp; Alert Triage)</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="staff_code_group" style="display:none;">
+      <label for="staff_code">Medical Staff Access Code</label>
+      <input type="text" id="staff_code" name="staff_code" placeholder="Enter STAFF_REGISTRATION_CODE from .env">
+      <p class="muted" style="margin:4px 0 0;">Required for staff accounts; or create staff securely via <code>flask seed-staff</code>.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password (minimum 8 characters)</label>
+      <input type="password" id="password" name="password" required minlength="8">
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+  </form>
+
+  <p class="muted" style="margin-top:16px; text-align:center;">
+    Already registered? <a href="{{ url_for('login') }}">Sign in here</a>.
+  </p>
+</div>
+
+<script>
+  function toggleStaffCode() {
+    var role = document.getElementById("role").value;
+    var group = document.getElementById("staff_code_group");
+    group.style.display = (role === "staff") ? "block" : "none";
+  }
+</script>
+{% endblock %}

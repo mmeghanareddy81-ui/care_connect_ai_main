@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My Triage History — CareConnect AI{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+    <div>
+      <h1 style="margin:0;">My Triage Sessions</h1>
+      <p class="muted" style="margin:4px 0 0;">Stored in Amazon DynamoDB (<code>patient_id-updated_at-index</code>).</p>
+    </div>
+    <form method="post" action="{{ url_for('new_triage_session') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary">Start New Triage Session</button>
+    </form>
+  </div>
+
+  {% if not sessions %}
+    <p class="muted">You do not have any triage sessions yet. Click <strong>Start New Triage Session</strong> to begin.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Updated (UTC)</th>
+            <th>Session ID</th>
+            <th>Highest Severity</th>
+            <th>Status</th>
+            <th>Detected Symptoms</th>
+            <th>Turns</th>
+            <th>Staff Alert</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>{{ s.updated_at[:19].replace('T', ' ') }}</td>
+            <td><code>{{ s.session_id[:12] }}...</code></td>
+            <td><span class="badge sev-{{ s.highest_severity }}">{{ s.highest_severity }}</span></td>
+            <td>{{ s.status }}</td>
+            <td>{{ (s.detected_symptoms or []) | join(', ') or 'None recorded' }}</td>
+            <td>{{ s.turn_count or 0 }}</td>
+            <td>{{ 'Sent' if s.alert_sent else 'No / Pending' }}</td>
+            <td style="white-space:nowrap;">
+              <a href="{{ url_for('triage', session_id=s.session_id) }}" class="btn btn-primary btn-sm">Resume</a>
+              <a href="{{ url_for('session_detail', session_id=s.session_id) }}" class="btn btn-secondary btn-sm">Audit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if next_token %}
+      <div style="margin-top:14px;">
+        <a href="{{ url_for('history', next_token=next_token) }}" class="btn btn-secondary">Load Older Sessions</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

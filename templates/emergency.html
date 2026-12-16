@@ -1,0 +1,82 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Emergency Support — CareConnect AI{% endblock %}
+{% block page_heading %}Emergency Alert System{% endblock %}
+
+{% block content %}
+<div class="flash flash-danger" role="alert" style="padding:18px;">
+  <strong style="font-size:1.05rem;">MEDICAL EMERGENCY WARNING:</strong>
+  If you or someone nearby has chest pain, trouble breathing, sudden facial drooping, slurred speech, uncontrolled bleeding, or loss of consciousness,
+  <strong>call 911 (or your local emergency number) immediately</strong>. Do not wait for an online alert response.
+</div>
+
+<section class="grid-2" style="margin-bottom:22px;">
+  <div class="neu-card" style="border-left:5px solid var(--emergency);">
+    <h2 style="margin:0 0 10px; color:var(--emergency);">Initiate Emergency Help Alert</h2>
+    <p style="color:var(--muted); font-size:0.93rem;">
+      Triggering this alert logs an urgent event in your CareConnect AI record and attempts healthcare professional notification if external SMTP is configured.
+    </p>
+    <div class="flash {{ 'flash-success' if smtp_ready else 'flash-warning' }}" style="font-size:0.86rem;">
+      <strong>Notification Status:</strong> {{ smtp_status_text }}
+    </div>
+
+    <form method="post" action="{{ url_for('emergency') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="reason">Emergency Reason / Situation</label>
+        <input type="text" id="reason" name="reason" required value="Urgent medical assistance requested by patient">
+      </div>
+      <div class="form-group">
+        <label for="symptoms_snapshot">Current Symptoms Snapshot</label>
+        <textarea id="symptoms_snapshot" name="symptoms_snapshot" rows="2" placeholder="Describe urgent symptoms...">{% if latest_assessment %}{{ latest_assessment['summary'] }}{% endif %}</textarea>
+      </div>
+      <button type="submit" class="btn btn-emergency" style="width:100%;">🚨 Send Emergency Help Alert</button>
+    </form>
+  </div>
+
+  <div class="neu-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">Patient Emergency Information</h2>
+      <a href="{{ url_for('profile') }}" class="btn btn-neu btn-sm">Update Contacts</a>
+    </div>
+    <div style="display:grid; gap:9px; font-size:0.93rem;">
+      <div><strong>Patient Name:</strong> {{ current_user['full_name'] }}</div>
+      <div><strong>Phone Number:</strong> {{ current_user['mobile_number'] }}</div>
+      <div><strong>Date of Birth / Gender:</strong> {{ current_user['date_of_birth'] }} &bull; {{ current_user['gender'] }}</div>
+      <hr style="border:none; border-top:1px solid var(--border); width:100%;">
+      <div><strong>Primary Emergency Contact:</strong> {{ current_user['emergency_contact_name'] or 'Not set' }}</div>
+      <div><strong>Relationship:</strong> {{ current_user['emergency_contact_relation'] or 'Not set' }}</div>
+      <div><strong>Contact Phone:</strong> {{ current_user['emergency_contact_phone'] or 'Not set' }}</div>
+      <div><strong>National Emergency Number:</strong> 911 (US/Canada) / Local EMS</div>
+    </div>
+  </div>
+</section>
+
+<section class="neu-card">
+  <h2 style="margin:0 0 12px;">Emergency Alert Status History</h2>
+  {% if not alerts %}
+    <p style="color:var(--muted);">No emergency alerts have been triggered for this account.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Timestamp</th><th>Reason</th><th>Notification Status</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          {% for al in alerts %}
+          <tr>
+            <td>{{ al['created_at'] }}</td>
+            <td>{{ al['reason'] }}</td>
+            <td>
+              <span class="badge {{ 'badge-routine' if al['notification_status'] == 'SENT' else ('badge-urgent' if al['notification_status'] == 'NOT_CONFIGURED' else 'badge-emergency') }}">
+                {{ al['notification_status'] }}
+              </span>
+            </td>
+            <td style="color:var(--muted);">{{ al['notification_detail'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

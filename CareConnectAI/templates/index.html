@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}CareConnect AI — Intelligent Patient Triage Platform{% endblock %}
+
+{% block content %}
+<section class="card" style="background: linear-gradient(135deg, #0b1f3a 0%, #123c69 100%); color: #ffffff; border: none;">
+  <h1 style="margin-top:0; font-size:1.9rem;">Real-Time AI Patient Triage &amp; Emergency Alerting</h1>
+  <p style="max-width:780px; color:#dce8f7; font-size:1.05rem;">
+    CareConnect AI analyzes patient-reported symptoms in real time using a hybrid pipeline combining a
+    <strong>Custom Clinical NLP Engine</strong>, <strong>Amazon Lex v2</strong>, and <strong>Amazon Bedrock</strong>,
+    storing multi-turn triage history in <strong>Amazon DynamoDB</strong> and dispatching automated
+    <strong>SMTP Emergency Alerts</strong> to medical staff when critical conditions arise.
+  </p>
+  <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:18px;">
+    {% if current_user %}
+      <a href="{{ url_for('triage') }}" class="btn btn-primary">Open Symptom Triage Chat</a>
+      <a href="{{ url_for('history') }}" class="btn btn-secondary">View My Triage History</a>
+      {% if current_user.role == 'staff' %}
+        <a href="{{ url_for('staff_dashboard') }}" class="btn btn-danger">Open Staff Emergency Dashboard</a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Register Synthetic Patient / Staff</a>
+      <a href="{{ url_for('login') }}" class="btn btn-secondary">Sign In</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 style="margin-top:0;">How Automated Triage Works</h2>
+    <ol style="padding-left:20px; margin-bottom:0;">
+      <li><strong>Text Normalization &amp; Clinical NLP:</strong> Normalizes patient descriptions, detects negations (e.g., <em>"no chest pain"</em>), and scores critical red flags.</li>
+      <li><strong>Amazon Lex v2 NLU:</strong> Identifies conversational intent and symptom slots via <code>lexv2-runtime</code>.</li>
+      <li><strong>Amazon Bedrock Guidance:</strong> Generates contextual, empathetic follow-up questions and guidance via the Converse API (<code>{{ bedrock_model_id }}</code>), with deterministic clinical fallback if unavailable.</li>
+      <li><strong>Automated Staff Alerting:</strong> Critical conditions (chest pain, stroke signs, breathing distress, severe bleeding) trigger DynamoDB alerts and SMTP email notifications.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">AWS Architecture &amp; Lab Safety</h2>
+    <ul style="padding-left:20px;">
+      <li><strong>Compute:</strong> Amazon EC2 (Amazon Linux 2023 + Gunicorn + systemd) with an IAM Instance Profile.</li>
+      <li><strong>Database:</strong> Amazon DynamoDB (4 on-demand tables with GSIs, pagination, and conditional/transactional writes).</li>
+      <li><strong>AI Services:</strong> Amazon Bedrock &amp; Amazon Lex v2 in <code>{{ aws_region }}</code>.</li>
+      <li><strong>Synthetic Data Only:</strong> For student lab testing, use synthetic names and test emails—never enter real Protected Health Information (PHI).</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

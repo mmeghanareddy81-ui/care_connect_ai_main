@@ -1,0 +1,54 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Settings — CareConnect AI{% endblock %}
+{% block page_heading %}Settings &amp; Configuration{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="neu-card">
+    <h2 style="margin:0 0 10px; font-size:1.25rem;">Appearance (Light &amp; Dark Mode)</h2>
+    <p style="color:var(--muted); font-size:0.92rem;">Choose your default portal theme.</p>
+    <form method="post" action="{{ url_for('settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form_type" value="theme">
+      <div class="form-group">
+        <label for="theme_preference">Portal Theme</label>
+        <select id="theme_preference" name="theme_preference">
+          <option value="light" {{ 'selected' if current_user['theme_preference'] == 'light' else '' }}>Light Mode (Medical Blue)</option>
+          <option value="dark" {{ 'selected' if current_user['theme_preference'] == 'dark' else '' }}>Dark Mode (Deep Navy)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Theme Preference</button>
+    </form>
+  </div>
+
+  <div class="neu-card">
+    <h2 style="margin:0 0 10px; font-size:1.25rem;">Change Password</h2>
+    <form method="post" action="{{ url_for('settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form_type" value="password">
+      <div class="form-group">
+        <label for="current_password">Current Password</label>
+        <input type="password" id="current_password" name="current_password" required>
+      </div>
+      <div class="form-group">
+        <label for="new_password">New Password (min 8 chars)</label>
+        <input type="password" id="new_password" name="new_password" required minlength="8">
+      </div>
+      <div class="form-group">
+        <label for="confirm_new_password">Confirm New Password</label>
+        <input type="password" id="confirm_new_password" name="confirm_new_password" required minlength="8">
+      </div>
+      <button type="submit" class="btn btn-teal">Update Password</button>
+    </form>
+  </div>
+</div>
+
+<div class="neu-card" style="margin-top:22px;">
+  <h2 style="margin:0 0 10px; font-size:1.25rem;">External Integrations Status</h2>
+  <ul style="margin:0; padding-left:20px; color:var(--muted);">
+    <li><strong>AI Analysis Mode:</strong> {{ ai_provider_label }} (set <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>.env</code> for live LLM mode)</li>
+    <li><strong>Emergency SMTP Notifications:</strong> {{ smtp_status_text }}</li>
+    <li><strong>Database:</strong> Local SQLite (<code>careconnect.db</code>)</li>
+  </ul>
+</div>
+{% endblock %}

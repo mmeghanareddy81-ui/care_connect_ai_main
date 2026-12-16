@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Session Audit Transcript — CareConnect AI{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1 style="margin:0 0 6px;">Triage Session Audit</h1>
+      <div class="muted">
+        Session: <code>{{ triage_session.session_id }}</code> &bull;
+        Patient: <strong>{{ triage_session.patient_name }}</strong> ({{ triage_session.patient_email }})
+      </div>
+    </div>
+    <div>
+      <span class="badge sev-{{ triage_session.highest_severity }}">{{ triage_session.highest_severity }}</span>
+      <span class="badge pill-muted">{{ triage_session.status }}</span>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px;">
+    <div style="background:var(--surface-alt); padding:12px; border-radius:8px;">
+      <strong>Clinical Categories:</strong>
+      <div class="muted">{{ (triage_session.detected_categories or []) | join(', ') or 'None' }}</div>
+    </div>
+    <div style="background:var(--surface-alt); padding:12px; border-radius:8px;">
+      <strong>Matched Symptoms:</strong>
+      <div class="muted">{{ (triage_session.detected_symptoms or []) | join(', ') or 'None' }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Multi-Turn Transcript &amp; AI Diagnostics</h2>
+  {% if not messages %}
+    <p class="muted">No messages recorded in this session yet.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Speaker</th>
+            <th>Message</th>
+            <th>NLP / Lex / Bedrock Diagnostics</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in messages %}
+          <tr>
+            <td style="white-space:nowrap;">{{ m.created_at[:19].replace('T', ' ') }}</td>
+            <td><strong>{{ 'Patient' if m.role == 'user' else 'CareConnect AI' }}</strong></td>
+            <td style="white-space:pre-wrap;">{{ m.content }}</td>
+            <td class="muted" style="font-size:0.82rem;">
+              {% if m.role == 'user' %}
+                Severity: {{ m.metadata.get('severity', 'N/A') }}<br>
+                Matched: {{ (m.metadata.get('matched_symptoms') or []) | join(', ') or 'None' }}<br>
+                Negated: {{ (m.metadata.get('negated_symptoms') or []) | join(', ') or 'None' }}
+              {% else %}
+                AI Source: {{ m.metadata.get('ai_source', 'N/A') }} ({{ m.metadata.get('model_id', '') }})<br>
+                Lex Intent: {{ m.metadata.get('lex_intent', 'N/A') }} [{{ m.metadata.get('lex_status', 'N/A') }}]<br>
+                Latency: {{ m.metadata.get('bedrock_latency_ms', 0) }} ms
+                {% if m.metadata.get('bedrock_error') %}
+                  <br>Fallback Reason: {{ m.metadata.get('bedrock_error') }}
+                {% endif %}
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <div style="margin-top:14px;">
+    {% if current_user.role == 'staff' %}
+      <a href="{{ url_for('staff_dashboard') }}" class="btn btn-secondary">Back to Staff Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('history') }}" class="btn btn-secondary">Back to My History</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

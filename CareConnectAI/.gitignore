@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.ppk
+*.key
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local logs, temporary data, and OS files
+*.log
+*.sqlite3
+*.db
+.DS_Store
+Thumbs.db

@@ -1,0 +1,50 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Medical History — CareConnect AI{% endblock %}
+{% block page_heading %}Medical History{% endblock %}
+
+{% block content %}
+<div class="neu-card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+    <div>
+      <h1 style="margin:0 0 4px; font-size:1.5rem;">Previous Symptom Assessments</h1>
+      <p style="color:var(--muted); margin:0;">All triage assessments saved to your private SQLite patient record.</p>
+    </div>
+    <a href="{{ url_for('symptom_checker') }}" class="btn btn-primary btn-sm">+ New Assessment</a>
+  </div>
+
+  {% if not assessments %}
+    <p style="color:var(--muted);">You have no saved assessments yet. Visit the <a href="{{ url_for('symptom_checker') }}">Symptom Checker</a> to run your first screening.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Reported Symptoms</th>
+            <th>Urgency</th>
+            <th>AI Preliminary Summary</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assessments %}
+          <tr>
+            <td style="white-space:nowrap;">{{ a['created_at'] }}</td>
+            <td>{{ a['symptoms_list'] | join(', ') }}</td>
+            <td>
+              <span class="badge {{ 'badge-emergency' if a['urgency_level'] == 'Emergency' else ('badge-urgent' if a['urgency_level'] == 'Urgent' else 'badge-routine') }}">
+                {{ a['urgency_level'] }}
+              </span>
+            </td>
+            <td style="color:var(--muted);">{{ a['summary'][:130] }}{% if a['summary']|length > 130 %}...{% endif %}</td>
+            <td>{{ a['status'] }}</td>
+            <td><a href="{{ url_for('history_detail', assessment_id=a['id']) }}" class="btn btn-neu btn-sm">View Details</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

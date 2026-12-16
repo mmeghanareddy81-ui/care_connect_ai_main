@@ -1,0 +1,69 @@
+{% extends "base_public.html" %}
+{% block title %}Create Account — CareConnect AI{% endblock %}
+
+{% block content %}
+<div class="neu-card" style="max-width:580px; margin:20px auto;">
+  <span class="badge badge-teal">Patient Registration</span>
+  <h1 style="margin:10px 0 6px; font-size:1.65rem;">Create Your CareConnect AI Account</h1>
+  <p style="color:var(--muted); margin-bottom:20px;">Register to save symptom assessments, chat history, and emergency contact details.</p>
+
+  <form method="post" action="{{ url_for('register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" required minlength="2" maxlength="80" value="{{ form_data.get('full_name', '') }}" placeholder="Jordan Taylor">
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required value="{{ form_data.get('email', '') }}" placeholder="jordan@example.org">
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label for="mobile_number">Mobile Number</label>
+        <input type="tel" id="mobile_number" name="mobile_number" required value="{{ form_data.get('mobile_number', '') }}" placeholder="+1 555 234 5678">
+      </div>
+      <div class="form-group">
+        <label for="date_of_birth">Date of Birth</label>
+        <input type="date" id="date_of_birth" name="date_of_birth" required value="{{ form_data.get('date_of_birth', '') }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" required>
+        <option value="">Select gender...</option>
+        {% for g_opt in ['Female', 'Male', 'Non-Binary', 'Prefer not to say'] %}
+          <option value="{{ g_opt }}" {{ 'selected' if form_data.get('gender') == g_opt else '' }}>{{ g_opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="grid-2" style="gap:14px;">
+      <div class="form-group">
+        <label for="reg-password">Password (min 8 chars)</label>
+        <div class="pw-wrap">
+          <input type="password" id="reg-password" name="password" required minlength="8" style="padding-right:64px;">
+          <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('reg-password', this)">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="reg-confirm">Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="reg-confirm" name="confirm_password" required minlength="8" style="padding-right:64px;">
+          <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('reg-confirm', this)">Show</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+  </form>
+
+  <p style="text-align:center; color:var(--muted); margin:18px 0 0; font-size:0.92rem;">
+    Already have an account? <a href="{{ url_for('login') }}"><strong>Login</strong></a>
+  </p>
+</div>
+{% endblock %}
