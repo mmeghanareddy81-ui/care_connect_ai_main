@@ -2002,4 +2002,4 @@ def seed_staff_command():
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
     debug_mode = _env_name == "development"
-    app.run(host="0.0.0.0", port=port, debug=debug_mode)
+    app.run(host="0.0.0.0", port=port, debug=False,use_reloader=False)
