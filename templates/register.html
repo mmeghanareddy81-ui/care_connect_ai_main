@@ -3,9 +3,9 @@
 
 {% block content %}
 <div class="neu-card" style="max-width:580px; margin:20px auto;">
-  <span class="badge badge-teal">Patient Registration</span>
+  <span class="badge badge-plum">Patient Registration</span>
   <h1 style="margin:10px 0 6px; font-size:1.65rem;">Create Your CareConnect AI Account</h1>
-  <p style="color:var(--muted); margin-bottom:20px;">Register to save symptom assessments, chat history, and emergency contact details.</p>
+  <p style="color:var(--muted); margin-bottom:20px;">Register to securely track symptom assessments, chat history, and emergency contact details.</p>
 
   <form method="post" action="{{ url_for('register') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

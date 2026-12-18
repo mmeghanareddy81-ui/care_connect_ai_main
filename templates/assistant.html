@@ -10,11 +10,11 @@
       <p style="color:var(--muted); margin:0;">Ask general health questions in plain language. Not a substitute for medical diagnosis.</p>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
-      <span class="badge {{ 'badge-teal' if not is_demo_ai else 'badge-blue' }}">{{ ai_provider_label }}</span>
+      <span class="badge {{ 'badge-plum' if not is_demo_ai else 'badge-olive' }}">{{ ai_provider_label }}</span>
       <form method="post" action="{{ url_for('assistant') }}" style="display:inline;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="clear">
-        <button type="submit" class="btn btn-neu btn-sm">Clear Conversation</button>
+        <button type="submit" class="btn btn-plum btn-sm">Clear Conversation</button>
       </form>
     </div>
   </div>
@@ -22,7 +22,7 @@
   <div id="assistant-chat-stream" class="chat-stream" aria-live="polite">
     {% if not messages %}
       <div class="bubble bubble-ai">
-        Hello {{ current_user['full_name'] }}! I am the CareConnect AI Health Assistant. You can ask me general questions about fever care, headaches, hydration, colds, or when to seek urgent medical evaluation.
+        Hello {{ current_user['full_name'] }}! Welcome to CareConnect AI. How can I help you today?
         <div class="bubble-meta">{{ ai_provider_label }}</div>
       </div>
     {% else %}
@@ -38,9 +38,10 @@
   </div>
 
   <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-    <button type="button" class="btn btn-neu btn-sm" onclick="document.getElementById('assistant-input').value='What should I monitor if I have a mild fever?'">Fever care?</button>
-    <button type="button" class="btn btn-neu btn-sm" onclick="document.getElementById('assistant-input').value='When is a headache considered urgent?'">Urgent headache signs?</button>
-    <button type="button" class="btn btn-neu btn-sm" onclick="document.getElementById('assistant-input').value='How can I stay hydrated while recovering from a cold?'">Hydration tips?</button>
+    <button type="button" class="cc-quick-btn" onclick="document.getElementById('assistant-input').value='How can I understand my symptoms?'">How can I understand my symptoms?</button>
+    <button type="button" class="cc-quick-btn" onclick="document.getElementById('assistant-input').value='What should I do next?'">What should I do next?</button>
+    <button type="button" class="cc-quick-btn" onclick="document.getElementById('assistant-input').value='When should I seek medical attention?'">When should I seek medical attention?</button>
+    <button type="button" class="cc-quick-btn" onclick="document.getElementById('assistant-input').value='How does CareConnect AI work?'">How does CareConnect AI work?</button>
   </div>
 
   <form method="post" action="{{ url_for('assistant') }}" style="display:flex; gap:10px; align-items:flex-end;">
@@ -50,7 +51,7 @@
       <label for="assistant-input" style="margin-bottom:4px;">Your Health Question</label>
       <input type="text" id="assistant-input" name="message" required maxlength="1500" placeholder="Ask a general health question...">
     </div>
-    <button type="submit" class="btn btn-primary" style="height:46px;">Send</button>
+    <button type="submit" class="btn btn-primary" style="height:45px;">Send</button>
   </form>
 </div>
 {% endblock %}

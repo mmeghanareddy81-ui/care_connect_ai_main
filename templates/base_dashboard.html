@@ -13,14 +13,14 @@
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <a class="brand-logo" href="{{ url_for('index') }}">
             <span class="brand-icon" aria-hidden="true">✚</span>
-            <span>CareConnect <span style="color:var(--primary);">AI</span></span>
+            <span>CareConnect <span class="accent-olive">AI</span></span>
           </a>
           <button type="button" class="mobile-toggle" onclick="toggleSidebar()" aria-label="Close sidebar">✕</button>
         </div>
 
         <nav class="side-nav">
           <a href="{{ url_for('dashboard') }}" class="side-link {{ 'active' if request.endpoint == 'dashboard' else '' }}">
-            <span>🏠</span> Dashboard
+            <span>🌿</span> Dashboard
           </a>
           <a href="{{ url_for('symptom_checker') }}" class="side-link {{ 'active' if request.endpoint == 'symptom_checker' else '' }}">
             <span>🩺</span> Symptom Checker
@@ -44,8 +44,8 @@
       </div>
 
       <div>
-        <div class="neu-card" style="padding:12px 14px; margin-bottom:12px; font-size:0.8rem;">
-          <div style="font-weight:700; margin-bottom:2px;">AI Engine Mode</div>
+        <div class="pistachio-card" style="padding:12px 14px; margin-bottom:12px; font-size:0.8rem;">
+          <div style="font-weight:700; margin-bottom:2px; color:var(--brown);">AI Engine Status</div>
           <div style="color:var(--muted);">{{ ai_provider_label }}</div>
         </div>
 
@@ -64,7 +64,7 @@
           <button type="button" class="mobile-toggle" onclick="toggleSidebar()" aria-label="Open sidebar">☰ Menu</button>
           <div>
             <div style="font-size:0.82rem; color:var(--muted);">CareConnect AI Patient Portal</div>
-            <div style="font-weight:800; font-size:1.05rem;">{% block page_heading %}Overview{% endblock %}</div>
+            <div style="font-weight:800; font-size:1.08rem;">{% block page_heading %}Overview{% endblock %}</div>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
@@ -87,6 +87,7 @@
     </main>
   </div>
 
+  {% include "_chatbox.html" %}
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

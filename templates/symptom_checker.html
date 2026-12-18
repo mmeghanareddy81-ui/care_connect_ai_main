@@ -9,7 +9,7 @@
       <h1 style="margin:0 0 4px; font-size:1.5rem;">Interactive Symptom Assessment</h1>
       <p style="color:var(--muted); margin:0;">Select one or more symptoms and provide context for a structured preliminary review.</p>
     </div>
-    <span class="badge {{ 'badge-teal' if not is_demo_ai else 'badge-blue' }}">{{ ai_provider_label }}</span>
+    <span class="badge {{ 'badge-plum' if not is_demo_ai else 'badge-olive' }}">{{ ai_provider_label }}</span>
   </div>
 
   <form method="post" action="{{ url_for('symptom_checker') }}">
@@ -82,14 +82,14 @@
 </div>
 
 {% if result %}
-<section class="neu-card" style="border-left: 5px solid {{ 'var(--emergency)' if result.urgency_level == 'Emergency' else ('var(--warning)' if result.urgency_level == 'Urgent' else 'var(--secondary)') }};">
+<section class="pistachio-card" style="border-left: 5px solid {{ 'var(--emergency)' if result.urgency_level == 'Emergency' else ('var(--warning)' if result.urgency_level == 'Urgent' else 'var(--olive)') }};">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
     <h2 style="margin:0;">Preliminary Assessment Result</h2>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <span class="badge {{ 'badge-emergency' if result.urgency_level == 'Emergency' else ('badge-urgent' if result.urgency_level == 'Urgent' else 'badge-routine') }}">
         {{ result.urgency_level }}
       </span>
-      <span class="badge badge-blue">{{ result.ai_mode }}</span>
+      <span class="badge badge-plum">{{ result.ai_mode }}</span>
     </div>
   </div>
 

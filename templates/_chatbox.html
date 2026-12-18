@@ -1,0 +1,59 @@
+<!-- Floating CareConnect AI Chatbox -->
+<button type="button"
+        id="cc-chat-fab"
+        class="cc-fab"
+        onclick="toggleFloatingChat()"
+        aria-label="Open CareConnect AI Assistant Chatbox"
+        title="Chat with CareConnect AI">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <circle cx="9" cy="10" r="1" fill="currentColor"/>
+    <circle cx="12" cy="10" r="1" fill="currentColor"/>
+    <circle cx="15" cy="10" r="1" fill="currentColor"/>
+  </svg>
+</button>
+
+<section id="cc-chat-window"
+         class="cc-chat-window"
+         role="dialog"
+         aria-label="CareConnect AI Health Assistant Chat"
+         data-authenticated="{{ 'true' if current_user else 'false' }}"
+         data-csrf="{{ csrf_token() }}">
+  <div class="cc-chat-header">
+    <div>
+      <div style="font-weight:800; font-size:0.96rem;">CareConnect AI Assistant</div>
+      <div style="font-size:0.74rem; opacity:0.9;">
+        {{ ai_provider_label if current_user else 'Demo Preview (Sign in to save history)' }}
+      </div>
+    </div>
+    <button type="button" class="cc-chat-close" onclick="toggleFloatingChat(false)" aria-label="Close chatbox">&times;</button>
+  </div>
+
+  <div class="cc-chat-emergency">
+    <strong>Emergency Notice:</strong> For chest pain, severe bleeding, or trouble breathing, call <strong>911</strong> immediately. AI guidance does not replace a doctor.
+  </div>
+
+  <div id="cc-chat-body" class="cc-chat-body" aria-live="polite">
+    <div class="cc-msg cc-msg-bot">
+      <div>Hello! Welcome to CareConnect AI. How can I help you today?</div>
+      <div class="cc-msg-tag">{{ ai_provider_label if current_user else 'CareConnect AI Assistant' }}</div>
+    </div>
+
+    <div id="cc-typing-indicator" class="cc-typing" aria-label="Assistant is typing">
+      <div class="cc-dots"><span></span><span></span><span></span></div>
+      <span>CareConnect AI is typing...</span>
+    </div>
+  </div>
+
+  <div class="cc-quick-wrap" aria-label="Suggested quick questions">
+    <button type="button" class="cc-quick-btn" onclick="sendQuickChatQuestion('How can I understand my symptoms?')">How can I understand my symptoms?</button>
+    <button type="button" class="cc-quick-btn" onclick="sendQuickChatQuestion('What should I do next?')">What should I do next?</button>
+    <button type="button" class="cc-quick-btn" onclick="sendQuickChatQuestion('When should I seek medical attention?')">When should I seek medical attention?</button>
+    <button type="button" class="cc-quick-btn" onclick="sendQuickChatQuestion('How does CareConnect AI work?')">How does CareConnect AI work?</button>
+  </div>
+
+  <form id="cc-chat-form" class="cc-chat-form">
+    <input type="text" id="cc-chat-input" maxlength="1000" required placeholder="Ask CareConnect AI a question..." aria-label="Chat message input">
+    <button type="submit" class="btn btn-primary btn-sm">Send</button>
+  </form>
+</section>

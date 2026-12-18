@@ -1,57 +1,53 @@
 {% extends "base_dashboard.html" %}
 {% block title %}Patient Dashboard — CareConnect AI{% endblock %}
-{% block page_heading %}Patient Dashboard{% endblock %}
+{% block page_heading %}Healthcare Dashboard{% endblock %}
 
 {% block content %}
-<section class="neu-card" style="margin-bottom:22px; background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(20,184,166,0.12));">
+<!-- 1. Welcome Message -->
+<section class="pistachio-card" style="margin-bottom:22px;">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
     <div>
-      <span class="badge badge-teal">Personalized Care Portal</span>
-      <h1 style="margin:8px 0 6px; font-size:1.75rem;">Welcome back, {{ current_user['full_name'] }}</h1>
-      <p style="color:var(--muted); margin:0;">Start a new AI symptom assessment, chat with the health assistant, or review your history.</p>
+      <span class="badge badge-olive">Welcome</span>
+      <h1 style="margin:8px 0 6px; font-size:1.72rem;">Welcome back, {{ current_user['full_name'] }}</h1>
+      <p style="color:var(--muted); margin:0;">
+        Your personal CareConnect AI care hub is ready. Start a symptom assessment, ask our AI assistant, or review health recommendations.
+      </p>
     </div>
-    <a href="{{ url_for('symptom_checker') }}" class="btn btn-primary">🩺 Start Symptom Analysis</a>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{{ url_for('symptom_checker') }}" class="btn btn-primary">🩺 Start Symptom Analysis</a>
+      <button type="button" class="btn btn-plum" onclick="toggleFloatingChat(true)">💬 Open AI Chatbox</button>
+    </div>
   </div>
 </section>
 
+<!-- Summary Metrics -->
 <section class="grid-4" style="margin-bottom:22px;">
   <div class="neu-card hover-lift">
-    <div style="color:var(--muted); font-size:0.85rem;">Saved Assessments</div>
-    <div style="font-size:1.8rem; font-weight:800; color:var(--primary);">{{ stats.assessments }}</div>
+    <div style="color:var(--brown); font-size:0.84rem; font-weight:700;">Symptom Assessments</div>
+    <div style="font-size:1.85rem; font-weight:800; color:var(--olive);">{{ stats.assessments }}</div>
   </div>
   <div class="neu-card hover-lift">
-    <div style="color:var(--muted); font-size:0.85rem;">Assistant Messages</div>
-    <div style="font-size:1.8rem; font-weight:800; color:var(--secondary);">{{ stats.chats }}</div>
+    <div style="color:var(--brown); font-size:0.84rem; font-weight:700;">Assistant Messages</div>
+    <div style="font-size:1.85rem; font-weight:800; color:var(--plum);">{{ stats.chats }}</div>
   </div>
   <div class="neu-card hover-lift">
-    <div style="color:var(--muted); font-size:0.85rem;">Emergency Alerts</div>
-    <div style="font-size:1.8rem; font-weight:800; color:var(--emergency);">{{ stats.alerts }}</div>
+    <div style="color:var(--brown); font-size:0.84rem; font-weight:700;">Emergency Alerts</div>
+    <div style="font-size:1.85rem; font-weight:800; color:var(--emergency);">{{ stats.alerts }}</div>
   </div>
   <div class="neu-card hover-lift">
-    <div style="color:var(--muted); font-size:0.85rem;">Patient Age / Gender</div>
-    <div style="font-size:1.25rem; font-weight:800; margin-top:6px;">{{ stats.age }} yrs &bull; {{ current_user['gender'] }}</div>
+    <div style="color:var(--brown); font-size:0.84rem; font-weight:700;">Patient Age &amp; Gender</div>
+    <div style="font-size:1.2rem; font-weight:800; margin-top:6px;">{{ stats.age }} yrs &bull; {{ current_user['gender'] }}</div>
   </div>
 </section>
 
-<section class="grid-3" style="margin-bottom:22px;">
-  <a href="{{ url_for('symptom_checker') }}" class="neu-card hover-lift" style="text-decoration:none; color:inherit;">
-    <h3 style="margin:0 0 6px;">🩺 Symptom Checker</h3>
-    <p style="color:var(--muted); margin:0; font-size:0.9rem;">Analyze multiple symptoms, duration, and severity with urgent warning detection.</p>
-  </a>
-  <a href="{{ url_for('assistant') }}" class="neu-card hover-lift" style="text-decoration:none; color:inherit;">
-    <h3 style="margin:0 0 6px;">💬 AI Health Assistant</h3>
-    <p style="color:var(--muted); margin:0; font-size:0.9rem;">Ask general wellness and triage questions in a conversational chat stream.</p>
-  </a>
-  <a href="{{ url_for('emergency') }}" class="neu-card hover-lift" style="text-decoration:none; color:inherit; border-left:4px solid var(--emergency);">
-    <h3 style="margin:0 0 6px; color:var(--emergency);">🚨 Emergency Support</h3>
-    <p style="color:var(--muted); margin:0; font-size:0.9rem;">View emergency contacts, urgent warning guidance, and alert notification status.</p>
-  </a>
-</section>
-
+<!-- 2. Patient Information & 7. Emergency Assistance -->
 <section class="grid-2" style="margin-bottom:22px;">
   <div class="neu-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="margin:0; font-size:1.15rem;">Patient Profile</h2>
+      <div>
+        <span class="badge badge-wood">Patient Information</span>
+        <h2 style="margin:6px 0 0; font-size:1.18rem;">Personal Details</h2>
+      </div>
       <a href="{{ url_for('profile') }}" class="btn btn-neu btn-sm">Edit Profile</a>
     </div>
     <div style="font-size:0.93rem; display:grid; gap:7px;">
@@ -65,8 +61,11 @@
 
   <div class="neu-card" style="border-left:4px solid var(--emergency);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="margin:0; font-size:1.15rem; color:var(--emergency);">Emergency Information</h2>
-      <a href="{{ url_for('emergency') }}" class="btn btn-emergency btn-sm">Open Support</a>
+      <div>
+        <span class="badge badge-emergency">Emergency Assistance</span>
+        <h2 style="margin:6px 0 0; font-size:1.18rem; color:var(--emergency);">Urgent Support &amp; Contacts</h2>
+      </div>
+      <a href="{{ url_for('emergency') }}" class="btn btn-emergency btn-sm">Emergency Page</a>
     </div>
     <div style="font-size:0.93rem; display:grid; gap:7px;">
       <div>
@@ -74,15 +73,50 @@
         {% if current_user['emergency_contact_name'] %}
           {{ current_user['emergency_contact_name'] }} ({{ current_user['emergency_contact_relation'] or 'Contact' }}) &mdash; {{ current_user['emergency_contact_phone'] }}
         {% else %}
-          <span style="color:var(--muted);">Not added yet &mdash; <a href="{{ url_for('profile') }}">add in My Profile</a>.</span>
+          <span style="color:var(--muted);">Not added yet &mdash; <a href="{{ url_for('profile') }}">update profile</a>.</span>
         {% endif %}
       </div>
-      <div><strong>Notification Channel:</strong> {{ smtp_status_text }}</div>
-      <div style="color:var(--muted); font-size:0.86rem;">In any life-threatening situation, dial <strong>911</strong> immediately.</div>
+      <div><strong>Alert Channel:</strong> {{ smtp_status_text }}</div>
+      <div style="color:var(--muted); font-size:0.86rem;">If experiencing chest pain, breathing distress, or severe bleeding, dial <strong>911</strong> immediately.</div>
     </div>
   </div>
 </section>
 
+<!-- 3. Symptom Assessment & 4. AI Health Assistant & 6. Health Recommendations -->
+<section class="grid-3" style="margin-bottom:22px;">
+  <div class="pistachio-card hover-lift">
+    <span class="badge badge-olive">Symptom Assessment</span>
+    <h3 style="margin:10px 0 8px;">Interactive Triage Check</h3>
+    <p style="color:var(--muted); font-size:0.9rem; margin:0 0 14px;">
+      Log multiple symptoms, duration, and severity to get preliminary guidance and warning sign checks.
+    </p>
+    <a href="{{ url_for('symptom_checker') }}" class="btn btn-primary btn-sm">Run Assessment</a>
+  </div>
+
+  <div class="neu-card hover-lift">
+    <span class="badge badge-plum">AI Health Assistant</span>
+    <h3 style="margin:10px 0 8px;">Conversational Guidance</h3>
+    <p style="color:var(--muted); font-size:0.9rem; margin:0 0 14px;">
+      Ask wellness or care-navigation questions in the floating chatbox or open the full conversation view.
+    </p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="{{ url_for('assistant') }}" class="btn btn-plum btn-sm">Full Chat View</a>
+      <button type="button" class="btn btn-neu btn-sm" onclick="toggleFloatingChat(true)">Quick Chat</button>
+    </div>
+  </div>
+
+  <div class="pistachio-card hover-lift">
+    <span class="badge badge-wood">Health Recommendations</span>
+    <h3 style="margin:10px 0 8px;">Daily Care Habits</h3>
+    <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:0.87rem; display:grid; gap:4px;">
+      <li>Keep your emergency contact details up to date.</li>
+      <li>Track symptom onset &amp; temperature before doctor visits.</li>
+      <li>Stay hydrated, rest, and seek prompt care if red flags arise.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Previous Health Assessments & 5. Recent Activity -->
 <section class="grid-2">
   <div class="neu-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -117,15 +151,15 @@
   </div>
 
   <div class="neu-card">
-    <h2 style="margin:0 0 12px; font-size:1.15rem;">Recent Activities</h2>
+    <h2 style="margin:0 0 12px; font-size:1.15rem;">Recent Activity</h2>
     {% if not activities %}
       <p style="color:var(--muted);">No recent activities logged yet.</p>
     {% else %}
       <ul style="list-style:none; padding:0; margin:0; display:grid; gap:10px;">
         {% for act in activities %}
-        <li style="padding:10px 12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in); font-size:0.88rem;">
-          <div style="font-weight:700;">{{ act['action'] }}</div>
-          <div style="color:var(--muted);">{{ act['detail'] }}</div>
+        <li style="padding:10px 12px; border-radius:11px; background:var(--beige); box-shadow:var(--neu-in); font-size:0.88rem;">
+          <div style="font-weight:700; color:var(--olive-dark);">{{ act['action'] }}</div>
+          <div style="color:var(--text);">{{ act['detail'] }}</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">{{ act['created_at'] }}</div>
         </li>
         {% endfor %}

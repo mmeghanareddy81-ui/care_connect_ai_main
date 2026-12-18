@@ -3,9 +3,9 @@
 
 {% block content %}
 <div class="neu-card" style="max-width:460px; margin:28px auto;">
-  <span class="badge badge-blue">Patient Portal</span>
+  <span class="badge badge-olive">Patient Portal</span>
   <h1 style="margin:10px 0 6px; font-size:1.65rem;">Welcome Back</h1>
-  <p style="color:var(--muted); margin-bottom:20px;">Sign in to access your AI Symptom Checker, Health Assistant, and Medical History.</p>
+  <p style="color:var(--muted); margin-bottom:20px;">Sign in to view your dashboard, symptom assessments, and AI health assistant.</p>
 
   <form method="post" action="{{ url_for('login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -39,7 +39,7 @@
       <label for="reset_email">Forgot Password Assistance</label>
       <div style="display:flex; gap:8px;">
         <input type="email" id="reset_email" name="reset_email" required placeholder="Enter registered email">
-        <button type="submit" class="btn btn-neu btn-sm">Request</button>
+        <button type="submit" class="btn btn-plum btn-sm">Request</button>
       </div>
     </form>
   </div>

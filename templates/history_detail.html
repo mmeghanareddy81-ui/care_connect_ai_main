@@ -15,14 +15,14 @@
   </div>
 
   <div class="grid-3" style="margin-bottom:16px;">
-    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
+    <div class="pistachio-card" style="padding:12px;">
       <strong>Patient:</strong> {{ assessment['patient_name'] }} ({{ assessment['age'] }} yrs, {{ assessment['gender'] }})
     </div>
-    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
+    <div class="pistachio-card" style="padding:12px;">
       <strong>Duration:</strong> {{ assessment['duration'] }}
     </div>
-    <div style="padding:12px; border-radius:12px; background:var(--bg); box-shadow:var(--neu-in);">
-      <strong>Self-Reported Severity:</strong> {{ assessment['severity'] }}
+    <div class="pistachio-card" style="padding:12px;">
+      <strong>Severity:</strong> {{ assessment['severity'] }}
     </div>
   </div>
 
@@ -49,6 +49,6 @@
     Disclaimer: Preliminary educational triage guidance only — not a medical diagnosis.
   </div>
 
-  <a href="{{ url_for('history') }}" class="btn btn-neu">← Back to Medical History</a>
+  <a href="{{ url_for('history') }}" class="btn btn-plum">← Back to Medical History</a>
 </div>
 {% endblock %}

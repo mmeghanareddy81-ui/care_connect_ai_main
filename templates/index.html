@@ -4,11 +4,11 @@
 {% block content %}
 <section class="hero-grid">
   <div>
-    <span class="badge badge-teal">AI-Powered Smart Healthcare &amp; Triage</span>
+    <span class="badge badge-plum">Calm, Natural AI Healthcare Triage</span>
     <h1 class="hero-title">
-      Your Health, Our Priority &ndash; <span class="gradient-text">Powered by AI</span>
+      Your Health, Our Priority &ndash; <span class="accent-olive">Powered by AI</span>
     </h1>
-    <p style="font-size:1.08rem; color:var(--muted); margin-bottom:24px;">
+    <p style="font-size:1.06rem; color:var(--muted); margin-bottom:24px;">
       CareConnect AI is an intelligent healthcare platform that analyzes symptoms, supports patient triage,
       identifies potential emergency situations, and helps connect patients with healthcare professionals.
     </p>
@@ -18,143 +18,143 @@
       {% else %}
         <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
       {% endif %}
-      <a href="#features" class="btn btn-neu">Explore Features</a>
+      <a href="#features" class="btn btn-plum">Explore Features</a>
+      <button type="button" class="btn btn-neu" onclick="toggleFloatingChat(true)">💬 Ask AI Assistant</button>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:18px; font-size:0.88rem; color:var(--muted);">
-      <span>✔ 24/7 Symptom Triage</span>
-      <span>✔ Emergency Warning Detection</span>
-      <span>✔ Medical History Tracking</span>
+    <div style="display:flex; flex-wrap:wrap; gap:18px; font-size:0.88rem; color:var(--brown);">
+      <span>🌿 Gentle Symptom Triage</span>
+      <span>🛡️ Urgent Warning Detection</span>
+      <span>📋 Saved Medical History</span>
     </div>
   </div>
 
-  <div class="neu-card" style="padding:20px; text-align:center;">
-    <svg viewBox="0 0 460 350" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI Healthcare Triage Illustration">
-      <defs>
-        <linearGradient id="hcGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#2563EB"/>
-          <stop offset="100%" stop-color="#14B8A6"/>
-        </linearGradient>
-      </defs>
-      <rect x="20" y="20" width="420" height="310" rx="26" fill="url(#hcGrad)" opacity="0.1"/>
-      <!-- Medical Dashboard Card -->
-      <rect x="75" y="42" width="310" height="225" rx="22" fill="#FFFFFF" stroke="rgba(37,99,235,0.2)" stroke-width="2"/>
-      <rect x="96" y="64" width="118" height="26" rx="13" fill="#EFF6FF"/>
-      <text x="155" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#2563EB">AI TRIAGE ACTIVE</text>
-      <circle cx="348" cy="77" r="14" fill="#14B8A6" opacity="0.2"/>
-      <path d="M342 77h12M348 71v12" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round"/>
-      <!-- Heartbeat Line -->
-      <rect x="96" y="108" width="268" height="72" rx="14" fill="#F0F5FA"/>
-      <path d="M108 148 H155 L170 124 L188 168 L206 118 L224 158 L238 148 H350" fill="none" stroke="url(#hcGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- AI Nodes -->
-      <circle cx="135" cy="218" r="22" fill="url(#hcGrad)"/>
-      <path d="M128 218l5 5 10-10" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="172" y="202" width="180" height="12" rx="6" fill="#DBEAFE"/>
-      <rect x="172" y="222" width="132" height="10" rx="5" fill="#CCFBF1"/>
-      <!-- Bottom Status Pill -->
-      <rect x="115" y="282" width="230" height="34" rx="17" fill="url(#hcGrad)"/>
-      <text x="230" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Real-Time CareConnect Support</text>
+  <div class="pistachio-card" style="padding:20px; text-align:center;">
+    <svg viewBox="0 0 460 340" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Natural CareConnect AI Healthcare Illustration">
+      <rect x="16" y="16" width="428" height="308" rx="24" fill="#FAF7F0" stroke="#B7C99B" stroke-width="2"/>
+      <!-- Warm Header Strip -->
+      <rect x="44" y="38" width="144" height="28" rx="14" fill="#E5EED7" stroke="#80865A" stroke-width="1.2"/>
+      <text x="116" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#464D2C">AI TRIAGE SUPPORT</text>
+      <circle cx="386" cy="52" r="16" fill="#EFE3E9" stroke="#C5A6B5" stroke-width="1.5"/>
+      <path d="M379 52h14M386 45v14" stroke="#8B667D" stroke-width="2.4" stroke-linecap="round"/>
+
+      <!-- Pulse Card -->
+      <rect x="44" y="84" width="372" height="92" rx="16" fill="#E9DFCF"/>
+      <path d="M64 134 H134 L152 106 L174 158 L196 98 L218 148 L236 134 H392"
+            fill="none" stroke="#80865A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Natural Wellness Nodes -->
+      <circle cx="88" cy="224" r="24" fill="#80865A"/>
+      <path d="M79 224l6 6 12-12" fill="none" stroke="#FAF7F0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="128" y="204" width="210" height="13" rx="6.5" fill="#B7C99B"/>
+      <rect x="128" y="226" width="150" height="11" rx="5.5" fill="#C5A6B5"/>
+      <rect x="128" y="245" width="110" height="9" rx="4.5" fill="#A98261" opacity="0.65"/>
+
+      <!-- Bottom Pill -->
+      <rect x="110" y="274" width="240" height="32" rx="16" fill="#8B667D"/>
+      <text x="230" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF7F0">Compassionate Care Guidance</text>
     </svg>
   </div>
 </section>
 
 <section id="about" class="section">
   <div class="neu-card">
-    <span class="badge badge-blue">About Us</span>
+    <span class="badge badge-olive">About Us</span>
     <h2 class="section-title" style="margin-top:10px;">About CareConnect AI</h2>
-    <p style="color:var(--muted); margin-bottom:14px;">
-      Traditional clinical intake often leaves patients uncertain about whether symptoms require home rest, a routine doctor visit,
-      or immediate emergency attention. CareConnect AI bridges this gap with a compassionate, accessible digital triage companion.
+    <p style="color:var(--muted); margin-bottom:12px;">
+      Patients often face uncertainty when deciding whether new symptoms call for quiet rest at home, a primary care appointment,
+      or urgent medical attention. CareConnect AI offers a calm, structured digital companion designed around clarity and patient safety.
     </p>
     <p style="color:var(--muted); margin:0;">
-      Built as an educational smart healthcare prototype, CareConnect AI combines structured symptom screening, plain-language AI guidance,
-      secure medical history tracking, and rapid emergency support tools while reinforcing that professional medical evaluation is always essential.
+      Built as a human-centered healthcare prototype, CareConnect AI pairs symptom triage with saved patient records, conversational
+      guidance, and clear emergency notices—while emphasizing that professional medical evaluation is irreplaceable.
     </p>
   </div>
 </section>
 
 <section id="features" class="section">
-  <span class="badge badge-teal">Capabilities</span>
+  <span class="badge badge-plum">Capabilities</span>
   <h2 class="section-title" style="margin-top:10px;">Our Key Features</h2>
-  <p class="section-sub">Everything patients need for structured preliminary symptom analysis and safer care navigation.</p>
+  <p class="section-sub">Thoughtful tools designed in a calm, distraction-free interface.</p>
 
   <div class="grid-3">
     <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">🩺</div>
-      <h3 style="margin:0 0 8px;">AI Symptom Checker</h3>
-      <p style="color:var(--muted); margin:0;">Multi-select symptom intake with duration, severity scoring, warning-sign detection, and plain-language guidance.</p>
+      <span class="badge badge-olive">Triage</span>
+      <h3 style="margin:10px 0 8px;">AI Symptom Checker</h3>
+      <p style="color:var(--muted); margin:0;">Select multiple symptoms, duration, and severity to receive structured explanations and urgent warning indicators.</p>
+    </div>
+    <div class="pistachio-card hover-lift">
+      <span class="badge badge-plum">Chat</span>
+      <h3 style="margin:10px 0 8px;">AI Health Assistant</h3>
+      <p style="color:var(--muted); margin:0;">Floating chatbox and full conversational portal for general health questions with persistent history when signed in.</p>
     </div>
     <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">💬</div>
-      <h3 style="margin:0 0 8px;">AI Health Assistant</h3>
-      <p style="color:var(--muted); margin:0;">Conversational Q&amp;A interface with saved chat history for general health education and care preparation.</p>
+      <span class="badge badge-emergency">Urgent Care</span>
+      <h3 style="margin:10px 0 8px;">Emergency Support</h3>
+      <p style="color:var(--muted); margin:0;">Prominent red-flag warnings, saved emergency contacts, and transparent alert notification status tracking.</p>
+    </div>
+    <div class="pistachio-card hover-lift">
+      <span class="badge badge-wood">Records</span>
+      <h3 style="margin:10px 0 8px;">Medical History Log</h3>
+      <p style="color:var(--muted); margin:0;">Browse past symptom screenings, urgency levels, and recommendations whenever preparing for a clinic visit.</p>
     </div>
     <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">🚨</div>
-      <h3 style="margin:0 0 8px;">Emergency Alert System</h3>
-      <p style="color:var(--muted); margin:0;">Immediate red-flag warnings, emergency contact visibility, and honest notification status tracking.</p>
+      <span class="badge badge-olive">Security</span>
+      <h3 style="margin:10px 0 8px;">Protected Patient Data</h3>
+      <p style="color:var(--muted); margin:0;">Hashed passwords, CSRF protection, and per-user session isolation backed by local SQLite storage.</p>
     </div>
-    <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">📋</div>
-      <h3 style="margin:0 0 8px;">Medical History Log</h3>
-      <p style="color:var(--muted); margin:0;">Review past symptom assessments, urgency classifications, and AI summaries anytime in your SQLite-backed portal.</p>
-    </div>
-    <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">🔐</div>
-      <h3 style="margin:0 0 8px;">Privacy &amp; Security</h3>
-      <p style="color:var(--muted); margin:0;">Hashed passwords, CSRF protection, isolated per-patient records, and zero exposed API credentials.</p>
-    </div>
-    <div class="neu-card hover-lift">
-      <div style="font-size:1.7rem; margin-bottom:10px;">🌗</div>
-      <h3 style="margin:0 0 8px;">Light &amp; Dark Theme</h3>
-      <p style="color:var(--muted); margin:0;">Comfortable Neumorphic + Glassmorphic interface engineered for mobile, tablet, and desktop.</p>
+    <div class="pistachio-card hover-lift">
+      <span class="badge badge-plum">Accessibility</span>
+      <h3 style="margin:10px 0 8px;">Responsive &amp; Readable</h3>
+      <p style="color:var(--muted); margin:0;">Natural earthy colours crafted for effortless readability across mobile phones, tablets, and desktops.</p>
     </div>
   </div>
 </section>
 
 <section id="how-it-works" class="section">
-  <span class="badge badge-blue">Workflow</span>
+  <span class="badge badge-wood">Workflow</span>
   <h2 class="section-title" style="margin-top:10px;">How It Works</h2>
-  <p class="section-sub">Four simple steps from registration to structured guidance.</p>
+  <p class="section-sub">Four calm, organized steps from intake to safe next steps.</p>
 
   <div class="grid-4">
-    <div class="glass-card">
-      <span class="badge badge-blue">Step 1</span>
+    <div class="neu-card">
+      <span class="badge badge-olive">Step 1</span>
       <h3 style="margin:10px 0 6px;">Create Profile</h3>
-      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Register securely and store your emergency contact details.</p>
+      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Register securely and record your preferred emergency contact.</p>
     </div>
-    <div class="glass-card">
-      <span class="badge badge-teal">Step 2</span>
-      <h3 style="margin:10px 0 6px;">Enter Symptoms</h3>
-      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Select symptoms, duration, and severity in the Symptom Checker.</p>
+    <div class="pistachio-card">
+      <span class="badge badge-plum">Step 2</span>
+      <h3 style="margin:10px 0 6px;">Share Symptoms</h3>
+      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Choose symptoms, duration, and severity inside the Symptom Checker.</p>
     </div>
-    <div class="glass-card">
-      <span class="badge badge-blue">Step 3</span>
-      <h3 style="margin:10px 0 6px;">AI Triage Review</h3>
-      <p style="color:var(--muted); font-size:0.92rem; margin:0;">View simple explanations, warning signs, and recommended next steps.</p>
+    <div class="neu-card">
+      <span class="badge badge-wood">Step 3</span>
+      <h3 style="margin:10px 0 6px;">Review Guidance</h3>
+      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Read plain-language possibilities, warning signs, and suggested next steps.</p>
     </div>
-    <div class="glass-card">
+    <div class="pistachio-card">
       <span class="badge badge-emergency">Step 4</span>
-      <h3 style="margin:10px 0 6px;">Act Safely</h3>
-      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Save to Medical History or trigger Emergency Support when urgent signs appear.</p>
+      <h3 style="margin:10px 0 6px;">Follow Up Safely</h3>
+      <p style="color:var(--muted); font-size:0.92rem; margin:0;">Track assessments in Medical History or seek immediate emergency help if urgent.</p>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="neu-card" style="background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(20,184,166,0.09));">
+  <div class="pistachio-card">
     <h2 class="section-title">Why Choose CareConnect AI?</h2>
-    <div class="grid-3" style="margin-top:18px;">
+    <div class="grid-3" style="margin-top:16px;">
       <div>
-        <h4 style="margin:0 0 6px;">Safety-First Transparency</h4>
-        <p style="color:var(--muted); margin:0;">Clearly separates educational guidance from medical diagnosis and honestly labels Demo Mode vs. Live AI.</p>
+        <h4 style="margin:0 0 6px; color:var(--olive-dark);">Honest AI Transparency</h4>
+        <p style="color:var(--muted); margin:0;">Clearly identifies Demo Mode vs. Live AI and never claims to replace a physician's diagnosis.</p>
       </div>
       <div>
-        <h4 style="margin:0 0 6px;">Fast Emergency Escalation</h4>
-        <p style="color:var(--muted); margin:0;">Critical terms like chest pain, stroke signs, or breathing distress immediately surface urgent 911 guidance.</p>
+        <h4 style="margin:0 0 6px; color:var(--plum-dark);">Calm, Trustworthy Design</h4>
+        <p style="color:var(--muted); margin:0;">Natural olive, pistachio, beige, and plum tones reduce visual fatigue during stressful health moments.</p>
       </div>
       <div>
-        <h4 style="margin:0 0 6px;">Unified Patient Workspace</h4>
-        <p style="color:var(--muted); margin:0;">Symptom checker, health assistant chat, profile, and history all stay synchronized in one place.</p>
+        <h4 style="margin:0 0 6px; color:var(--brown);">Complete Continuity</h4>
+        <p style="color:var(--muted); margin:0;">Assessments, assistant conversations, and emergency contacts remain connected in one portal.</p>
       </div>
     </div>
   </div>
@@ -163,12 +163,12 @@
 <section id="contact" class="section">
   <div class="grid-2">
     <div class="neu-card">
-      <span class="badge badge-teal">Get In Touch</span>
+      <span class="badge badge-plum">Get In Touch</span>
       <h2 class="section-title" style="margin-top:10px;">Contact Us</h2>
-      <p style="color:var(--muted);">Have questions about the CareConnect AI platform or student healthcare lab? Send us a message.</p>
-      <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px; color:var(--muted); font-size:0.94rem;">
-        <div><strong>Support Desk:</strong> support@careconnect-ai.local</div>
-        <div><strong>Emergency Note:</strong> Never use this contact form for medical emergencies—call 911.</div>
+      <p style="color:var(--muted);">Questions about CareConnect AI? Send us a message using the form.</p>
+      <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px; color:var(--brown); font-size:0.94rem;">
+        <div><strong>Support Email:</strong> support@careconnect-ai.local</div>
+        <div><strong>Safety Reminder:</strong> For urgent medical emergencies, call 911 immediately instead of using this form.</div>
       </div>
     </div>
 
@@ -185,11 +185,11 @@
         </div>
         <div class="form-group">
           <label for="contact-subject">Subject</label>
-          <input type="text" id="contact-subject" name="subject" required placeholder="Platform Question">
+          <input type="text" id="contact-subject" name="subject" required placeholder="Platform Inquiry">
         </div>
         <div class="form-group">
           <label for="contact-message">Message</label>
-          <textarea id="contact-message" name="message" rows="3" required placeholder="Write your message here..."></textarea>
+          <textarea id="contact-message" name="message" rows="3" required placeholder="How can we help?"></textarea>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
       </form>

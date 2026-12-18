@@ -4,8 +4,9 @@
 
 {% block content %}
 <div class="neu-card" style="max-width:760px;">
-  <h1 style="margin:0 0 6px; font-size:1.5rem;">My Profile &amp; Emergency Contact</h1>
-  <p style="color:var(--muted); margin-bottom:20px;">Keep your personal information and emergency contact details up to date.</p>
+  <span class="badge badge-olive">Profile</span>
+  <h1 style="margin:8px 0 6px; font-size:1.5rem;">My Profile &amp; Emergency Contact</h1>
+  <p style="color:var(--muted); margin-bottom:20px;">Keep your personal details and emergency contact information up to date.</p>
 
   <form method="post" action="{{ url_for('profile') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
